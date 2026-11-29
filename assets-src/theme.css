@@ -160,8 +160,15 @@ code{background:var(--dk-edge); border:1px solid var(--dk-line); padding:0 5px; 
 .home-links a:hover{border-color:var(--dk-accent);color:var(--dk-accent-2);text-decoration:none}
 
 /* ===== 全站通知条 ===== */
-.top-news{display:flex; align-items:center; gap:10px; background:var(--dk-edge); border:1px solid var(--dk-line); border-top:0; padding:8px 16px; font-size:12px; color:var(--dk-muted)}
-.top-news .news-title{color:var(--dk-rust); font-weight:700}
+.top-news{background:var(--dk-edge); border:1px solid var(--dk-line); border-top:0; padding:8px 16px; font-size:12px; color:var(--dk-muted)}
+.top-news summary{display:flex; align-items:center; gap:10px; min-width:0; cursor:pointer; list-style:none; color:inherit}
+.top-news summary::-webkit-details-marker{display:none}
+.top-news .news-title{flex:0 0 auto; color:var(--dk-rust); font-weight:700}
+.top-news__line{flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.top-news summary::after{content:""; flex:0 0 auto; width:0; height:0; border-left:5px solid transparent; border-right:5px solid transparent; border-top:6px solid var(--dk-metal); transition:transform .15s}
+.top-news[open] summary{color:var(--dk-text)}
+.top-news[open] summary::after{transform:rotate(180deg)}
+.top-news__body{margin-top:8px; padding-top:8px; border-top:1px solid var(--dk-line); line-height:1.9; word-break:break-word}
 
 /* ===== 面包屑 ===== */
 .crumb{padding:14px 4px 4px; font-size:12px; color:var(--dk-faint)}
@@ -192,9 +199,9 @@ p{margin:8px 0}
 
 /* ===== 图标墙 / 物品卡片 ===== */
 .item-grid{display:flex; flex-wrap:wrap; gap:10px; margin:12px 0}
-.item-card{width:108px; background:var(--dk-bg); border:1px solid var(--dk-line); padding:10px 6px 8px; text-align:center; cursor:pointer; transition:transform .12s, border-color .12s}
+.item-card{display:inline-block; box-sizing:border-box; vertical-align:top; width:108px; background:var(--dk-bg); border:1px solid var(--dk-line); padding:10px 6px 8px; text-align:center; cursor:pointer; transition:transform .12s, border-color .12s}
 .item-card:hover{border-color:var(--dk-accent); transform:translateY(-2px)}
-.item-card img{width:48px; height:48px; object-fit:contain; image-rendering:pixelated; background:var(--dk-edge); padding:4px}
+.item-card img{display:block; margin:0 auto; width:48px; height:48px; object-fit:contain; image-rendering:pixelated; background:var(--dk-edge); padding:4px}
 .item-card .nm{display:block; font-size:12px; margin-top:6px; line-height:1.3}
 .item-card .pr{display:block; font-size:11px; color:var(--dk-metal); margin-top:2px}
 .item-inline{display:inline-flex; align-items:center; gap:5px; background:var(--dk-bg); border:1px solid var(--dk-line); padding:1px 8px 1px 3px; font-size:12px; vertical-align:middle}
