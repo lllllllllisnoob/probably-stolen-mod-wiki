@@ -909,35 +909,6 @@ async function siteWith(t, fmLines, body = '这里是关于本站的正文。\n'
   return { home: null, sections: [], site: [{ slug, file }], mods: [], strayFiles: [], legacyDirs: [], imageFolders: [] };
 }
 
-test('安装攻略集合页面生成文件夹入口页,主页置顶链接可直接到达', async (t) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'render-installation-guide-'));
-  t.after(() => fs.rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 20 }));
-  const put = (rel, text) => {
-    const file = path.join(root, rel);
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, text);
-    return file;
-  };
-  const slug = 'Main_page';
-  const guideFile = put(`installation_guide/${slug}/_index.md`, '---\ntitle: 安装攻略主页\n---\n\n这是 **攻略正文**。\n');
-  const homeFile = put('home.md', `---\npinned_section_title: 安装攻略\npinned_section_body: |\n  - [安装攻略主页](installation_guide/${slug}/index.html)\n---\n`);
-  const layout = {
-    home: homeFile, sections: [], site: [],
-    installationGuides: [{ slug, dir: path.dirname(guideFile), file: guideFile }],
-    mods: [], strayFiles: [], legacyDirs: [], imageFolders: [],
-  };
-
-  const out = await renderSite(structuredClone(FIXTURE), { layout });
-
-  assert.match(out.get('index.html'), /href="installation_guide\/Main_page\/index\.html">安装攻略主页<\/a>/);
-  const guide = out.get('installation_guide/Main_page/index.html');
-  assert.ok(guide, 'the nested collection page is emitted at its folder index route');
-  assert.ok(guide.includes('<h1 class="page-title">安装攻略主页</h1>'));
-  assert.ok(guide.includes('<strong>攻略正文</strong>'));
-  assert.ok(guide.includes('href="../../css/theme.css"'));
-  assert.ok(guide.includes('href="../../index.html">首页</a>'));
-});
-
 /** The nav anchors of one spot ('menu-row' | 'ps-site__links') of a page, as [text, html] pairs. */
 function navAnchors(html, spot) {
   const inner = html.split(`class="${spot}"`)[1].split('</div>')[0];

@@ -13,7 +13,7 @@ const path = require('node:path');
 
 const { lintContent, formatContentIssues, ISSUE_ORDER, NAME_RE } = require('../tools/build/content-lint.js');
 
-const EMPTY = { home: null, sections: [], site: [], installationGuides: [], mods: [], strayFiles: [], legacyDirs: [], imageFolders: [] };
+const EMPTY = { home: null, sections: [], site: [], mods: [], strayFiles: [], legacyDirs: [], imageFolders: [] };
 const layoutOf = (extra) => ({ ...EMPTY, ...extra });
 const mod = (id, extra = {}) => ({
   id, dir: `c/mods/${id}`, indexFile: `c/mods/${id}/_index.md`, redirectsFile: null,
@@ -119,15 +119,6 @@ test('G — file names: a space, a slash, a leading dot (the slash one is no exp
   assert.deepEqual(issues.slice(0, 3).map((i) => i.file), ['c/mods/alpha/items/x/y.md', 'c/mods/alpha/items/x/y.md', 'c/mods/alpha/items/x/y.md'],
     'all three findings of the item entry come together, before the next file');
   assert.match(issues[0].problem, /只能用英文、数字、短横线、下划线、点和中文/);
-});
-
-test('G — every segment of an installation-guide folder path has a valid name', async () => {
-  const layout = layoutOf({
-    installationGuides: [{ slug: 'getting-started/bad name', file: 'c/installation_guide/getting-started/bad name/_index.md' }],
-  });
-  const issues = await lintContent({ layout, data: { items: [] }, readFile: filesOf({}) });
-  assert.deepEqual(codes(issues), ['G']);
-  assert.equal(issues[0].file, 'c/installation_guide/getting-started/bad name/_index.md');
 });
 
 test('H — two mods with a mechanic page of the same name: both files are listed', async () => {
