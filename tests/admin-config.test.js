@@ -108,7 +108,7 @@ const VENDORED = Object.freeze([
 ]);
 
 /** The collections as the side bar lists them; a divider shows as a line. */
-const SIDEBAR = Object.freeze(['home', 'sections', '—', 'mods', '—', 'mechanics', 'items', 'redirects', '—', 'site', 'templates']);
+const SIDEBAR = Object.freeze(['home', 'sections', '—', '模组安装攻略', 'mods', '—', 'mechanics', 'items', 'redirects', '—', 'site', 'templates']);
 
 /** Every collection with a body, and its field names and widgets, in order. */
 const COLLECTIONS = Object.freeze({
@@ -117,6 +117,7 @@ const COLLECTIONS = Object.freeze({
     ['title', 'string'], ['order', 'number'], ['mods', 'relation'], ['cards', 'boolean'],
     ['items_intro', 'markdown'], ['mechanics_intro', 'markdown'], ['template_starter', 'template-starter'], ['body', 'markdown'],
   ],
+  模组安装攻略: [['title', 'string'], ['summary', 'text'], ['body', 'markdown']],
   mods: [
     ['title', 'string'], ['filename_hint', 'filename-hint'], ['summary', 'text'], ['author', 'string'],
     ['version', 'string'], ['prerequisites', 'list'], ['template_starter', 'template-starter'], ['body', 'markdown'],
@@ -135,7 +136,7 @@ const COLLECTIONS = Object.freeze({
   templates: [['title', 'string'], ['category', 'select'], ['applies_to', 'select'], ['description', 'text'], ['body', 'markdown']],
 });
 /** The collections whose entries a contributor may create and delete. */
-const EDITABLE = Object.freeze(['sections', 'mods', 'mechanics', 'items', 'redirects', 'site']);
+const EDITABLE = Object.freeze(['sections', '模组安装攻略', 'mods', 'mechanics', 'items', 'redirects', 'site']);
 /** The kinds of entry a template can be started from (the applies_to options). */
 const ENTRY_TYPES = Object.freeze([
   ['mechanics', '机制词条'], ['items', '物品词条'], ['mods', 'Mod 导航页'], ['sections', '分区导航页'],
@@ -143,6 +144,7 @@ const ENTRY_TYPES = Object.freeze([
 
 /** Every collection with a body — `redirects` is plain YAML and has none. */
 const WITH_BODY = Object.freeze(Object.keys(COLLECTIONS).filter((name) => COLLECTIONS[name].some(([field]) => field === 'body')));
+const WITH_RULED_BODY_HINT = Object.freeze(WITH_BODY.filter((name) => name !== '模组安装攻略'));
 
 const readText = (file) => fs.readFile(file, 'utf8');
 const noop = () => {};
@@ -497,7 +499,7 @@ test('the entries a template can start get the 「从模板开始」 control, to
     assert.equal(value(starter, 'preview'), 'false', `${name}: not in the preview pane`);
     assert.deepEqual(fieldsOf(collection(config, name)).slice(-2).map((f) => value(f, 'name')), ['template_starter', 'body'], `${name}: right above the body`);
   }
-  for (const name of ['home', 'redirects', 'site', 'templates']) {
+  for (const name of ['home', '模组安装攻略', 'redirects', 'site', 'templates']) {
     assert.equal(field(collection(config, name), 'template_starter'), undefined, `${name}: no starter here`);
   }
 });
@@ -575,7 +577,7 @@ test('an editable alias accepts exactly what the build accepts as a file name', 
   }
   assert.deepEqual(
     sidebarOf(config).filter((coll) => aliasOf(coll) !== null).map((coll) => value(coll, 'name')),
-    ['sections', 'mods', 'mechanics', 'site'],
+    ['sections', '模组安装攻略', 'mods', 'mechanics', 'site'],
     'these collections, and only these, have an editable alias',
   );
 });
@@ -639,7 +641,7 @@ test('images: every collection stores them in the images/ folder the build publi
   // The build publishes each of those folders where the pages look
   // (content-images.js, from the layout's imageFolders).
   for (const [name, mediaFolder, publicFolder] of [
-    ['home', 'images', 'images'], ['sections', 'images', 'images'], ['mods', 'images', 'images'],
+    ['home', 'images', 'images'], ['sections', 'images', 'images'], ['模组安装攻略', 'images', 'images'], ['mods', 'images', 'images'],
     ['mechanics', '../../images', '../images'], ['items', '../../images', '../images'], ['site', 'images', 'images'],
   ]) {
     const coll = collection(config, name);
@@ -682,7 +684,7 @@ test('every collection and field a contributor sees has a Chinese label; the fie
     assert.ok(f, `the ${collName} collection has a ${fieldName} field`);
     assert.ok(hasChinese(unquote(value(f, 'hint'))), `${collName}.${fieldName}: no hint in Chinese`);
   }
-  for (const name of ['sections', 'mods', 'mechanics', 'site']) {
+  for (const name of ['sections', '模组安装攻略', 'mods', 'mechanics', 'site']) {
     assert.ok(hasChinese(unquote(value(aliasOf(collection(config, name)), 'hint'))), `${name}: the alias needs a hint`);
   }
 });
@@ -743,7 +745,7 @@ test('V — 每个正文都是 Markdown 字段、所在集合(或文件)的最�
 
 test('the body hints are the ruled text (spec D): raw Markdown is one switch away, an image goes on its own line, the table menu is named, source is shown from an XML or plain-text code block, external links are fine, images are bitmaps only', async () => {
   const config = await readConfig();
-  for (const name of WITH_BODY) {
+  for (const name of WITH_RULED_BODY_HINT) {
     const hint = unquote(value(field(collection(config, name), 'body'), 'hint'));
     assert.match(hint, /Markdown/, `${name}.body hint: says the body is Markdown`);
     assert.match(hint, /以 Markdown 编辑/, `${name}.body hint: names the switch back to raw Markdown`);
@@ -776,10 +778,10 @@ test('不是正文的字段不进预览面板', async () => {
   }
 });
 
-test('正文要不要必填:Mod 导航页和物品词条可以为空,其余的页面就是它的正文', async () => {
+test('正文要不要必填:Mod 导航页、物品词条和安装攻略可以为空,其余的页面就是它的正文', async () => {
   const config = await readConfig();
   const bodyOf = (name) => field(collection(config, name), 'body');
-  for (const name of ['mods', 'items']) {
+  for (const name of ['mods', 'items', '模组安装攻略']) {
     assert.equal(value(bodyOf(name), 'required'), 'false', `${name}.body: saves with an empty body`);
   }
   for (const name of ['home', 'sections', 'mechanics', 'site', 'templates']) {
@@ -795,7 +797,7 @@ test('「关于本站」由站点页面声明(stage 3): site 有 nav_label(非�
   // (玩法指南, 机制说明…) live on in each mod's own page, and 关于本站 is a site page's to declare.
   assert.equal(field(collection(config, 'mechanics'), 'nav_label'), undefined, 'mechanics has no nav_label field');
   assert.equal(field(collection(config, 'items'), 'nav_label'), undefined);
-  for (const name of ['home', 'sections', 'mods', 'items', 'redirects', 'templates']) {
+  for (const name of ['home', 'sections', '模组安装攻略', 'mods', 'items', 'redirects', 'templates']) {
     assert.equal(field(collection(config, name), 'nav_label'), undefined, `${name} has no nav_label field either`);
   }
 });
