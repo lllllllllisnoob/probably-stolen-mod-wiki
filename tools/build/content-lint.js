@@ -222,6 +222,7 @@ async function lintContent({ layout, data, handwrittenItems = false, readFile = 
   const pagesNamed = [
     ...layout.sections.map((page) => [page.file, page.slug]),
     ...layout.site.map((page) => [page.file, page.slug]),
+    ...(layout.installationGuides ?? []).flatMap((page) => page.slug.split('/').map((part) => [page.file, part])),
     ...layout.mods.flatMap((mod) => [
       ...mod.mechanics.map((page) => [page.file, page.slug]),
       ...mod.items.map((entry) => [entry.file, entry.id]),

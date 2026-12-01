@@ -491,6 +491,28 @@ ${html}`,
   });
 }
 
+async function renderInstallationGuidePage(data, model, page) {
+  const depth = page.slug.split('/').length + 1;
+  const relRoot = '../'.repeat(depth);
+  const raw = page.file == null ? null : await readOptional(page.file);
+  const { fm, body } = splitFrontmatter(raw ?? '');
+  const title = typeof fm.title === 'string' && fm.title.trim() !== '' ? fm.title.trim() : page.slug.split('/').at(-1);
+  const { html } = mdToHtml(body, model.lookup, (it) => itemCard(it, relRoot));
+
+  return layout({
+    title,
+    relRoot,
+    activeNav: null,
+    breadcrumb: [
+      { text: '首页', href: `${relRoot}index.html` },
+      { text: title },
+    ],
+    bodyHtml: `<h1 class="page-title">${esc(title)}</h1>
+${html}`,
+    aboutNav: model.aboutNav,
+  });
+}
+
 const PROV_FIELD_NAMES = {
   id: '物品ID', name: '名称', price: '基础价值', shape: '占格', icon: '贴图',
   categories: '品类', tags: '标签', description: '描述', flavor: '风味文本',
@@ -868,6 +890,10 @@ async function renderSite(data, options = {}) {
   // One page per site page — 关于本站 among them.
   for (const page of layout?.site ?? []) {
     out.set(`site/${page.slug}.html`, await renderSitePage(data, model, page, about));
+  }
+
+  for (const page of layout?.installationGuides ?? []) {
+    out.set(`installation_guide/${page.slug}/index.html`, await renderInstallationGuidePage(data, model, page));
   }
 
   // Every item entry of every mod, by the item it names. A file name that
