@@ -215,6 +215,58 @@ collections:
 
   - divider: true
 
+
+  - name: 模组安装攻略
+    label: 模组安装攻略
+    label_singular: 模组安装攻略
+    icon: extension
+    description: 用来线上编辑安装攻略。
+    folder: content/installation_guide
+    create: true
+    delete: true
+    nested:
+      depth: 2
+      subfolders: true
+    meta:
+      path:
+        index_file: _index
+    path: '{{slug}}/_index'
+    summary: '{{title}}'
+    slug:
+      template: '{{slug}}'
+      editable: true
+      hint: '这一项就是 Mod 的目录名,也就是 Mod ID。建议直接用 manifest.xml 里的 ID,例如 lewd_meme_remake;留空则由标题自动生成。目录下有了词条之后不要再改它:在「别名」面板里改了,只有 Mod 页和图片会移走,词条会留在旧目录里。'
+      pattern:
+        - '^[A-Za-z0-9._\-\u4e00-\u9fff]+$'
+        - '只能用英文、数字、短横线、下划线、点和中文,不能有空格、斜杠和其它符号。'
+    media_folder: images
+    public_folder: images
+    fields:
+      - name: title
+        label: 标题
+        widget: string
+        preview: false
+        hint: 'Mod 的名字,显示在导航里。'
+      - name: summary
+        label: 简介
+        widget: text
+        required: false
+        preview: false
+        hint: '一两句话的简介,显示在首页和 Mod 页上;留空就用数据里的简介。'
+      # 正文默认必填:不设 required 的话,只填标题建不出 Mod。
+      - name: body
+        label: 正文
+        widget: markdown
+        required: false
+        modes:
+          - rich_text
+          - raw
+        editor_components:
+          - image
+          - table
+          - code-block
+        captioned_images: false
+
   # ---------- Mod:content/mods/<Mod ID>/_index.md ----------
   # 别名就是 Mod 的目录名,也就是 Mod ID。depth 为 2:新建页和编辑页都没有「父文件夹」可选,
   # 所以不会把一个 Mod 建到另一个 Mod 的目录里。
